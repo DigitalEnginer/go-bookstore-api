@@ -5,28 +5,30 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+
+	"github.com/gorilla/mux"
 )
 
 func main() {
-	mux := http.NewServeMux()
+	r := mux.NewRouter()
 
 	// Authors routes
-	mux.HandleFunc("GET /authors", handlers.GetAuthors)
-	mux.HandleFunc("POST /authors", handlers.CreateAuthor)
+	r.HandleFunc("/authors", handlers.GetAuthors).Methods("GET")
+	r.HandleFunc("/authors", handlers.CreateAuthor).Methods("POST")
 
 	// Categories routes
-	mux.HandleFunc("GET /categories", handlers.GetCategories)
-	mux.HandleFunc("POST /categories", handlers.CreateCategory)
+	r.HandleFunc("/categories", handlers.GetCategories).Methods("GET")
+	r.HandleFunc("/categories", handlers.CreateCategory).Methods("POST")
 
 	// Books routes
-	mux.HandleFunc("GET /books", handlers.GetBooks)
-	mux.HandleFunc("POST /books", handlers.CreateBook)
-	mux.HandleFunc("GET /books/{id}", handlers.GetBookByID)
-	mux.HandleFunc("PUT /books/{id}", handlers.UpdateBook)
-	mux.HandleFunc("DELETE /books/{id}", handlers.DeleteBook)
+	r.HandleFunc("/books", handlers.GetBooks).Methods("GET")
+	r.HandleFunc("/books", handlers.CreateBook).Methods("POST")
+	r.HandleFunc("/books/{id}", handlers.GetBookByID).Methods("GET")
+	r.HandleFunc("/books/{id}", handlers.UpdateBook).Methods("PUT")
+	r.HandleFunc("/books/{id}", handlers.DeleteBook).Methods("DELETE")
 
 	fmt.Println("Server is running on http://localhost:8080")
-	if err := http.ListenAndServe(":8080", mux); err != nil {
+	if err := http.ListenAndServe(":8080", r); err != nil {
 		log.Fatal("Error starting server: ", err)
 	}
 }

@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"net/http"
 	"strconv"
+
+	"github.com/gorilla/mux"
 )
 
 // POST /books
@@ -80,7 +82,9 @@ func GetBooks(w http.ResponseWriter, r *http.Request) {
 
 // GET /books/{id}
 func GetBookByID(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(r.PathValue("id"))
+	// Gorilla Mux способ получения параметров из URL
+	vars := mux.Vars(r)
+	id, _ := strconv.Atoi(vars["id"])
 
 	for _, b := range books {
 		if b.ID == id {
@@ -94,7 +98,8 @@ func GetBookByID(w http.ResponseWriter, r *http.Request) {
 
 // PUT /books/{id}
 func UpdateBook(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(r.PathValue("id"))
+	vars := mux.Vars(r)
+	id, _ := strconv.Atoi(vars["id"])
 
 	var updatedData models.Book
 	if err := json.NewDecoder(r.Body).Decode(&updatedData); err != nil {
@@ -119,7 +124,8 @@ func UpdateBook(w http.ResponseWriter, r *http.Request) {
 
 // DELETE /books/{id}
 func DeleteBook(w http.ResponseWriter, r *http.Request) {
-	id, _ := strconv.Atoi(r.PathValue("id"))
+	vars := mux.Vars(r)
+	id, _ := strconv.Atoi(vars["id"])
 
 	for i, b := range books {
 		if b.ID == id {
